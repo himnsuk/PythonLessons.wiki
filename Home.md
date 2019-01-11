@@ -399,5 +399,294 @@ another.default_color = "Green"
 print(another.default_color)
 another.draw()
 
-Magical Functions
+# Magical Functions
+
+class Point:
+    default_color = 'red'
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def draw(self):
+        print(f"Point ({self.x}, {self.y})")
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+    
+    def __eq__(self, other):
+        return self.x == other.x and self.y == other.y
+    
+    def __gt__(self, other):
+        return self.x > other.x and self.y > other.y
+
+    @classmethod
+    def zero(cls):
+        return cls(0,0)
+    
+point = Point(1, 2)
+# print(point)
+
+other = Point(10, 20)
+
+print(point == other)
+print(other > point)
+
+# Making custom containers
+
+class TagCloud:
+    def __init__(self):
+        self.__tags = {} 
+    
+    def add(self, tag):
+        self.__tags[tag.lower()] = self.__tags.get(tag.lower(), 0) + 1
+
+    def __getitem__(self, tag):
+        return self.__tags.get(tag.lower(), 0)
+
+    def __setitem__(self, tag, count):
+        self.__tags[tag.lower()] = count
+    
+    def __len__(self):
+        return len(self.__tags)
+    
+    def __iter__(self):
+        return iter(self.__tags)
+
+cloud = TagCloud()
+# cloud.add("Python")
+# cloud.add("python")
+# cloud.add("python")
+# cloud.add("python")
+# print(cloud)
+
+# # print(len(cloud))
+# print(cloud["python"])
+# cloud["python"] = 10
+# print(cloud["python"])
+
+# print(cloud)
+
+# for tag in cloud:
+#     print(tag)
+
+print(cloud.__dict__)
+
+# We can access private member like this so no private members
+print(cloud._TagCloud__tags) 
+
+
+# Properties -> an Object sit in fron of attribute and allow to set and get value
+
+class Product:
+    def __init__(self, price):
+        self.price = price
+
+    @property
+    def price(self):
+        return self.__price
+    
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("Price cannot be negative")
+        self.__price = value
+    
+product = Product(50)
+product.price = 20
+print(product.price)
+
+# Inheritance 
+class Animal:
+    def __init__(self):
+        self.age = 1
+
+    def eat(self):
+        print("eat")
+# Animal: Parent, Base
+# Mammal: Child, Sub
+class Mammal(Animal):
+    def walk(self):
+        print("walk")
+
+class Fish(Animal):
+    def  swim(self):
+        print("swim")
+
+m = Mammal()
+m.eat()
+print(m.age)
+print(isinstance(m,object))
+print(issubclass(Mammal, Animal))
+
+# Method Overloading
+class Animal:
+    def __init__(self):
+        print("Animal Constructor")
+        self.age = 1
+
+    def eat(self):
+        print("eat")
+# Animal: Parent, Base
+# Mammal: Child, Sub
+class Mammal(Animal):
+    def __init__(self):
+        super().__init__()
+        print("Mammal Constructor")
+        self.weight = 2
+    def walk(self):
+        print("walk")
+
+class Fish(Animal):
+    def  swim(self):
+        print("swim")
+
+m = Mammal()
+print(m.age)
+print(m.weight)
+
+# A good Example of Inheritance
+
+class InvalidOperationError(Exception):
+    pass
+
+
+class Stream:
+    def __init__(self):
+        self.opened = False
+
+    def open(self):
+        if self.opened:
+            raise InvalidOperationError("Stream is already Opened")
+        self.opened = True
+
+    def close(self):
+        if not self.opened:
+            raise InvalidOperationError("Stream is already Closed")
+        self.opened = False
+
+class FileStream(Stream):
+    def read(self):
+        print("Reading data from a file")
+
+class NetworkStream(Stream):
+    def read(self):
+        print("Reading data from a Network")
+
+# Abstract Base Classes
+from abc import ABC, abstractmethod
+
+class InvalidOperationError(Exception):
+    pass
+
+
+class Stream(ABC):
+    def __init__(self):
+        self.opened = False
+
+    def open(self):
+        if self.opened:
+            raise InvalidOperationError("Stream is already Opened")
+        self.opened = True
+
+    def close(self):
+        if not self.opened:
+            raise InvalidOperationError("Stream is already Closed")
+        self.opened = False
+
+    @abstractmethod
+    def read(self):
+        pass
+
+class FileStream(Stream):
+    def read(self):
+        print("Reading data from a file")
+
+class NetworkStream(Stream):
+    def read(self):
+        print("Reading data from a Network")
+
+class MemoryStream(Stream):
+    def read(self):
+        print("Reading data from memory stream")
+
+stream = MemoryStream()
+stream.read()
+
+# stream = Stream() # TypeError: Can't instantiate abstract class Stream with abstract methods read
+# stream.open()
+
+# Polymorphism
+
+from abc import ABC, abstractmethod
+
+class UIControl(ABC):
+    @abstractmethod
+    def draw(self):
+        pass
+
+class TexBox(UIControl):
+    def draw(self):
+        print("TextBox")
+
+class DropDwonList(UIControl):
+    def draw(self):
+        print("DropdownList")
+
+def draw(controls):
+    for control in controls:
+        control.draw()
+
+ddl = DropDwonList()
+
+textbox = TexBox()
+draw([ddl, textbox])
+
+# Duck typing -> if it walk like a duck and quack like a duck
+
+from abc import ABC, abstractmethod
+
+
+class TexBox:
+    def draw(self):
+        print("TextBox")
+
+class DropDwonList:
+    def draw(self):
+        print("DropdownList")
+
+def draw(controls):
+    for control in controls:
+        control.draw()
+
+ddl = DropDwonList()
+
+textbox = TexBox()
+draw([ddl, textbox])
+
+# Extending Built-in Types
+
+class Text(str):
+    def duplicate(self):
+        return self + self
+
+text = Text("Python")
+print(text.duplicate())
+
+# Data Class
+
+# class Point:
+#     def __init__(self, x, y,):
+#         self.x = x
+#         self.y = y
+    
+#     def __eq__(self, other):
+#         return self.x == other.x and self.y == other.y
+
+# NamedTuple
+from collections import namedtuple
+
+Point = namedtuple("Point", ["x", "y"])
+
+p1 = Point(x = 1, y = 2)
+p2 = Point(x = 1, y = 2)
+print(p1 == p2)
 ```
